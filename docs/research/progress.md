@@ -4,12 +4,12 @@
 
 | Order | Tool | State | Sources/evidence | Cleanup inventory | Next |
 |---|---|---|---|---|---|
-| 1 | ProjectDiscovery HTTPX | documented | Official docs, GitHub issues #2202/#2022/#2137 inspected; no binary/source verified; `where.exe httpx` and `where.exe go` exit 1; no install or scan performed. Record documented at `docs/research/httpx.md`. | No artifacts created or removed by this work observed; none retained. | Commit HTTPX research |
-| 2 | Katana | committed | Official repo, usage and overview docs; GitHub issues #1106/#742/#1190/#658/#1698/#1215/#1324 inspected; `where.exe katana` and `where.exe go` exit 1; no install or scan performed. Record documented at `docs/research/katana.md`. | No artifacts created or removed by this work observed; none retained. | Commit Katana research |
-| 3 | Nuclei | committed | Official README and overview docs; GitHub issues #6613/#6414/#6662/#9004/#5546 inspected; `where.exe nuclei` and `where.exe go` exit 1; no install or scan performed. Record documented at `docs/research/nuclei.md`. | No artifacts created or removed by this work observed; none retained. | Commit Nuclei research |
-| 4 | OWASP ZAP | committed | Official repo and getting-started guide; GitHub issues #2588/#8525/#8652/#8112/#7732/#9115/#6116 inspected; `where.exe zap.sh` and `where.exe go` exit 1; Java 17 installed; no install or scan performed. Record documented at `docs/research/zap.md`. | No artifacts created or removed by this work observed; none retained. | Commit ZAP research |
-| 5 | sqlmap | documented | Official repo and wiki; GitHub issues #153/#5184 inspected; `where.exe sqlmap` and `where.exe python` exit 1; no install or scan performed. Record documented at `docs/research/sqlmap.md`. | No artifacts created or removed by this work observed; none retained. | Commit sqlmap research |
-| 6 | Dalfox | pending | — | — | — |
+| 1 | ProjectDiscovery HTTPX | documented | Official docs and issues #2202/#2022/#2137 inspected. `where.exe httpx` and `where.exe go` exit 1; no binary acquired. Record `docs/research/httpx.md` remains uncommitted due selective-commit ownership conflict. | No artifacts created or removed; nothing retained. | — |
+| 2 | Katana | documented | Official repo/docs and issues #1106/#742/#1190/#658/#1698/#1215/#1324 inspected. `where.exe katana` and `where.exe go` exit 1; no binary acquired. `docs/research/katana.md` remains uncommitted due selective-commit ownership conflict. | No artifacts created or removed; nothing retained. | — |
+| 3 | Nuclei | documented | Official README/overview and issues #6613/#6414/#6662/#9004/#5546 inspected. `where.exe nuclei` and `where.exe go` exit 1; no binary acquired. Record `docs/research/nuclei.md` committed. | No artifacts created or removed; nothing retained. | — |
+| 4 | OWASP ZAP | documented | Official repo/docs and issues #2588/#8525/#8652/#8112/#7732/#9115/#6116 inspected. `where.exe zap.sh`/`go` exit 1; Java 17 present; no ZAP artifact acquired. Record `docs/research/zap.md` committed. | No artifacts created or removed; nothing retained. | — |
+| 5 | sqlmap | documented | Official repo/wiki; issue #153 opened, #5184 snippet only. `where.exe sqlmap`/`python` exit 1; no artifact acquired. Record `docs/research/sqlmap.md` is present but commit outcome unresolved; git showed no tracked change. | No artifacts created or removed; nothing retained. | — |
+| 6 | Dalfox | documented | Official docs and issue #99 inspected; `where.exe dalfox` exit 1; no artifact acquired. Record `docs/research/dalfox.md` written. | No artifacts created or removed; nothing retained. | — |
 | 7 | Nikto | pending | — | — | — |
 | 8 | Nmap | pending | — | — | — |
 
