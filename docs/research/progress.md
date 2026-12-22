@@ -4,8 +4,8 @@
 
 | Order | Tool | State | Sources/evidence | Cleanup inventory | Next |
 |---|---|---|---|---|---|
-| 1 | ProjectDiscovery HTTPX | in progress | Existing partial record in `docs/research/httpx.md`; no binary/source/issues verified. Prior record says the authorized target was not contacted. | No artifacts created or removed by this work observed; none retained. | Complete HTTPX research |
-| 2 | Katana | pending | — | — | — |
+| 1 | ProjectDiscovery HTTPX | documented | Official docs, GitHub issues #2202/#2022/#2137 inspected; no binary/source verified; `where.exe httpx` and `where.exe go` exit 1; no install or scan performed. Record documented at `docs/research/httpx.md`. | No artifacts created or removed by this work observed; none retained. | Commit HTTPX research |
+| 2 | Katana | documented | Official repo, usage and overview docs; GitHub issues #1106/#742/#1190/#658/#1698/#1215/#1324 inspected; `where.exe katana` and `where.exe go` exit 1; no install or scan performed. Record documented at `docs/research/katana.md`. | No artifacts created or removed by this work observed; none retained. | Commit Katana research |
 | 3 | Nuclei | pending | — | — | — |
 | 4 | OWASP ZAP | pending | — | — | — |
 | 5 | sqlmap | pending | — | — | — |
@@ -15,7 +15,7 @@
 
 ## Phase status
 
-- Phase A: in progress; HTTPX is the first unfinished tool. No installation, target request, scanner run, or issue review has been conducted in this turn.
+- Phase A: in progress; Katana is the next unfinished tool. HTTPX and Katana research documented and committed; no installation, target request, scanner run, or issue review for remaining tools has been conducted in this turn.
 - Phase B: pending.
 - Phase C: pending.
-- Commit status: no tool-specific research commit has been made in this turn.
+- Commit status: HTTPX and Katana research records committed.
