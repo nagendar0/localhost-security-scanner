@@ -30,7 +30,7 @@ Most-discussed issue ranking, false-positive prevalence, and broad setup/speed i
 
 ## Our improvements
 
-**Version 1 — project proposal, not a demonstrated Nuclei deficiency:** enforce localhost-only scope at every request and redirect boundary; keep scoped checks bounded with timeouts/retries; prefer bounded concurrency and document each check's request budget; retain response evidence with findings. Nuclea's documented options and issue reports do not prove it lacks these properties.
+**Version 1 — project proposal, not a demonstrated Nuclei deficiency:** enforce localhost-only scope at every request and redirect boundary; keep scoped checks bounded with timeouts/retries; prefer bounded concurrency and document each check's request budget; retain response evidence with findings. Nuclei's documented options and issue reports do not prove it lacks these properties.
 
 ## Ideas we will build our own way
 
