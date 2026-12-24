@@ -1,6 +1,16 @@
 # Nuclei research — ProjectDiscovery Nuclei
 
-**Status:** Source and documentation research completed; installed binary and REA static artifact analysis unavailable. No scanner was started, and no target was contacted. Shell `where.exe` checks returned exit 1 for `nuclei` and exit 1 for `go` (not found on PATH; this does not establish absence outside PATH). No files were downloaded or installed.
+**Status:** Official source and documentation study completed; no binary was acquired or run, and no target was contacted. The official source was shallow-cloned at release tag `v3.4.9`, commit `a00b24d2c3a099633619239377b64f9bb0fabbe1`, for static reading only. `where.exe nuclei` and `where.exe go` returned exit 1 (not found on PATH; this does not establish absence elsewhere). REA binary analysis was unavailable without a local binary and is not claimed.
+
+## Source structure and scan flow
+
+**Verified from source at the tag above:** the executable entry point is `cmd/nuclei/main.go`. It configures options, initializes the runner, calls `RunEnumeration`, then closes resources. `internal/runner.RunEnumeration` builds protocol executor options and a core engine, creates a workflow/template loader, loads templates, optionally probes non-HTTP inputs when HTTP-based protocols are present, then calls standard enumeration. `pkg/templates` parses and compiles request definitions into executors; protocol packages implement requests; `pkg/operators` provides match/extract logic. The architecture guide describes result events flowing through output writers, with reporting exporters/trackers as separate components. The same source runner includes optional template updates/cloud integrations; these are observed scope in the reference tool, not project recommendations.
+
+**Verified from source and docs:** Nuclei's documented template model describes requests, match conditions, and extracted values. No Nuclei template or implementation is copied into this project.
+
+#### What REA added beyond web documentation
+
+**REA-derived findings: unverified.** REA was not used to analyze a Nuclei binary; the evidence here comes from reading the official source tree, not REA. No reverse-engineering-only behavior is claimed.
 
 ## Purpose
 
@@ -44,4 +54,4 @@ Most-discussed issue ranking, false-positive prevalence, and broad setup/speed i
 
 ## Evidence and limits
 
-Official sources inspected: repository README at https://raw.githubusercontent.com/projectdiscovery/nuclei/main/README.md and overview docs at https://docs.projectdiscovery.io/opensource/nuclei/overview. GitHub issues #6613, #6414, #6662, #9004, #5546 inspected. Local installation checks: `where.exe nuclei` and `where.exe go` both returned exit 1. No download, installation, binary analysis, scanner execution, app test, or target request occurred.
+Official sources inspected: release-tag source `https://github.com/projectdiscovery/nuclei/tree/v3.4.9` (commit `a00b24d2c3a099633619239377b64f9bb0fabbe1`), its `DESIGN.md`, `cmd/nuclei/main.go`, and `internal/runner/runner.go`; official overview docs at https://docs.projectdiscovery.io/opensource/nuclei/overview. GitHub issues #6613, #6414, #6662, #9004, and #5546 inspected. `where.exe nuclei` and `where.exe go` both returned exit 1. No binary was downloaded or run; no scanner, app test, or target request occurred. REA-specific findings remain **unverified**.

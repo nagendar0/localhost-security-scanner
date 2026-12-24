@@ -1,49 +1,38 @@
-# Katana research — ProjectDiscovery Katana
+# Katana research — ProjectDiscovery Katana v1.9.0
 
-**Status:** Source and documentation research completed; installed binary and REA static artifact analysis unavailable. No scanner was started, and no target was contacted. Shell `where.exe` checks returned exit 1 for both `katana` and `go` (not found on PATH; this does not establish absence outside PATH). No files were downloaded or installed.
+**Status — Verified (source checkout):** Shallow clone of the official `projectdiscovery/katana` repository at tag `v1.9.0`, commit `886ef331c50a312f4494e4835aa5acf3614986c4`. No binary was downloaded or run, no tool was installed, and no scan was performed. Findings below are static source inspection; issue reports are separately attributed to their direct pages.
 
-## Purpose
+## Source structure and components
 
-Official ProjectDiscovery repository and docs describe Katana as a web crawling and spidering framework supporting standard (HTTP-only) and headless (browser-based) crawling, JavaScript parsing/crawling, automatic form filling, and scope control (https://github.com/projectdiscovery/katana, https://docs.projectdiscovery.io/tools/katana/overview).
+- **Verified (source):** `cmd/katana/main.go` is the command entrypoint. It reads flags, handles version/health-check-only paths, constructs the runner, installs close/resume handling, invokes `ExecuteCrawling`, and deduplicates stored field output before removing its resume file.
+- **Verified (source):** `internal/runner` owns option validation and orchestration (`runner.go`, `options.go`, `executer.go`). `pkg/engine` contains crawler-engine implementations, while `pkg/navigation` models requests/responses and crawl navigation; `pkg/output` handles output. `pkg/types` supplies crawler options and shared types. Repository directories also include knowledge-base, decider, similarity, and utility packages.
+- **Verified (source):** Runner construction converts CLI options to `CrawlerOptions` and selects a standard, headless, or hybrid engine according to headless flags or browser WebSocket configuration. It also builds network-policy deny rules from configured exclusions.
 
-## How it works
+## How one crawl runs
 
-**Documented:** The official README and usage reference expose URL/list/stdin input, configurable crawl depth (default 3), visit strategy (depth-first, breadth-first, priority), JavaScript endpoint crawling, headless hybrid mode using Chrome, form extraction and experimental automatic form fill, scope control via in-scope/out-of-scope regex or predefined scope fields (dn/rdn/fqdn), known-files crawling (robots.txt/sitemap.xml), matchers/filters/DSL conditions, concurrency/parallelism/rate-limit controls, retry/timeout/response-size settings, JSONL/file/stdout output, and optional ML-based knowledge base classification with secrets/endpoints extractors. These describe documented options, not independently verified internals.
+- **Verified (source):** `Runner.ExecuteCrawling` rejects an uninitialized crawler or missing inputs, parses inputs, seeds in-flight URL state, and creates a sized wait group bounded by configured parallelism. Each input is handed to the crawler, and the wait group is joined before completion statistics are reported.
+- **Verified (source):** The CLI `main` invokes `ExecuteCrawling` after runner creation, handles close/resume behavior, and closes the runner on exit. The source shows orchestration, not actual requests or target-dependent results.
+- **Verified (official README, not source observation):** The project documents standard and headless modes, JavaScript parsing/crawling, automatic form filling, scope controls, and configurable output. Its source tree has distinct engine and navigation components consistent with those documented areas; do not infer browser runtime behavior solely from package names.
+- **Unverified:** Runtime scheduling, browser behavior, crawl coverage, memory/CPU use, output accuracy, and actual filter behavior on any target. No crawl was run.
 
-**Unverified:** Runtime behavior, exact browser automation details, actual memory profile, fingerprint accuracy, and binary internals were not inspected. REA artifact analysis was not run because no local binary was located and no artifact was acquired.
+## GitHub issue review
 
-## Scan flow
+**Verified (direct issue pages; bounded sample, reports not reproduced):** Reviewed selected `projectdiscovery/katana` issues concerning performance/memory, filtering, and headless concurrency. This is not exhaustive or ranked; anecdotes do not establish prevalence.
 
-**Documented/derived from official README and usage docs:** accept URL/list/stdin; apply scope rules (default `rdn` field-scope; can be disabled with `-no-scope`); crawl up to a depth or duration budget using the selected strategy; parse pages, JavaScript, forms, and (in headless mode) XHR requests; optionally filter/match URLs and responses; deduplicate content; write results to stdout, file, or JSONL, optionally storing full request/response pairs. Redirect following is configurable (`-dr` disables it). No live scan was run, and this flow is a documented option-level description, not an observed execution.
+- In [#1106, “katana has consistently high cpu and memory usage”](https://github.com/projectdiscovery/katana/issues/1106), the reporter said a run on a large list used high CPU/memory and ended in OOM. The issue was closed with a `Status: Completed` label; the viewed issue body did not explain a fix. This is a report, not an independently confirmed current defect.
+- In [#1190, “-ef parameter only filters at the output level, increasing memory usage”](https://github.com/projectdiscovery/katana/issues/1190), the reporter said excluded CSS URLs still received requests although absent from JSON output, and reported memory impact. The inspected issue page showed no substantive maintainer resolution. Not independently reproduced.
+- In [#1215, “Hybrid crawler: the concurrency doesn't work the way we think it does”](https://github.com/projectdiscovery/katana/issues/1215), a reporter described a hybrid browser concurrency problem and timeouts for pages they believed were inactive in the browser context. A maintainer replied that the issue was known and solutions were being tested; later the issue was marked stale. This remains a reported behavior, not a result reproduced here or a claim about v1.9.0.
 
-## Errors and weaknesses from issues
+**Unverified:** Issue prevalence, false-positive rate, most-discussed issue ranking, and general setup or performance pain. No quantitative comparison is asserted.
 
-Issue review boundary: GitHub repository `projectdiscovery/katana`, query-based search on `site:github.com/projectdiscovery/katana/issues` for errors, speed, memory, and setup; a small sample of returned issue pages was opened. This is not a ranked or exhaustive search; no frequency or consensus claim follows.
+## Pipeline implications (proposals, not observed Katana behavior)
 
-- [#1106, "katana has consistently high cpu and memory usage"](https://github.com/projectdiscovery/katana/issues/1106): reporter described high CPU/memory and eventual OOM when running on a large list. Closed with `Status: Completed` label. Anecdotal; the fix is not documented in the issue body inspected.
-- [#742, "Katana high memory usage when running with high concurrency and large lists"](https://github.com/projectdiscovery/katana/issues/742): reporter described memory growth when crawling a large repository with high concurrency. Anecdotal.
-- [#1190, "-ef parameter only filters at the output level, increasing memory usage"](https://github.com/projectdiscovery/katana/issues/1190): reporter observed that extension-filtered URLs are still requested (seen in Wireshark) and only filtered at output, increasing memory usage. Establishes a reported filter-timing concern; not independently reproduced.
-- [#658, "Out of Memory"](https://github.com/projectdiscovery/katana/issues/658): reporter described OOM with an 18,000-URL list using `-xhr-extraction -kf all -depth 3 -aff`. Anecdotal.
-- [#1698, "Concurrent crawler/output initialization can crash with fatal error: concurrent map writes"](https://github.com/projectdiscovery/katana/issues/1698): reporter described a race in concurrent crawler/output initialization. Anecdotal.
-- [#1215, "Hybrid crawler: the concurrency doesn't work the way we think it does"](https://github.com/projectdiscovery/katana/issues/1215): reporter described headless-mode concurrency not behaving as documented. Anecdotal; not independently reproduced.
-- [#1324, "Crawling issue"](https://github.com/projectdiscovery/katana/issues/1324): reporter described a macOS ARM segmentation fault when using hybrid engine with `-jc`. Anecdotal.
+- **Version 1 — proposal:** Keep crawling HTTP-only and localhost-bounded, with explicit depth/page/time/request budgets. Reject out-of-scope URLs before queueing and again at the request boundary. Filter disallowed URL classes before fetching where feasible. These are design choices, not claims that Katana lacks the capabilities.
+- **Version 1 — proposal:** Preserve request/response evidence and stable URL provenance for checks and reports; use bounded concurrency rather than optimizing for maximum throughput.
+- **Version 2 — proposal:** Consider optional headless crawling only after browser lifetime, concurrency, redirect scope, and request accounting are specified and tested.
 
-Most-discussed issue ranking, false-positive rates, and broad setup/speed prevalence: **unverified**.
+## Limits
 
-## Our improvements
-
-**Version 1 — project proposal, not a demonstrated Katana deficiency:** hard-bound memory by default (fixed page budget, no unbounded queue), filter URLs before fetch rather than after, keep scope validation at every enqueue and fetch step, keep the default crawler HTTP-only (no browser), and record per-check evidence. Katana's documented options and individual issue reports do not prove it lacks all of these.
-
-## Ideas we will build our own way
-
-- **Version 1 — proposal:** a bounded HTTP-only crawler that collects pages, forms, parameters, API routes, and JavaScript-embedded endpoint clues within the localhost origin, with a fixed page/depth/time budget and URL-level scope checks at enqueue time. This is not a claim of Katana compatibility or a conclusion about its internals.
-- **Version 2 — proposal:** optional headless crawling using the owner's installed browser is a possible v2 feature, pending safety and scope review; no Katana-derived implementation is planned.
-
-## What we will not build
-
-- **Version 1:** no copied Katana source, page-parsing rules, scope regex defaults, or implementation; no headless browser mode in v1; no non-local requests; no claim of Katana compatibility.
-- **Version 2:** no Katana-derived feature is committed by this research record.
-
-## Evidence and limits
-
-Official sources inspected: repository README at https://github.com/projectdiscovery/katana/blob/main/README.md and usage docs at https://docs.projectdiscovery.io/opensource/katana/usage. GitHub issues #1106, #742, #1190, #658, #1698, #1215, #1324 inspected. Local installation checks: `where.exe katana` and `where.exe go` both returned exit 1. No download, installation, binary analysis, scanner execution, app test, or target request occurred.
+- **Verified (scope):** No Katana binary was downloaded or executed, no tool was installed, and no scan or target request was made. The source clone is not retained after this study.
+- **Verified (evidence distinction):** Structural and crawl-flow claims above come from the `v1.9.0` source checkout; the feature overview is explicitly attributed to the official README; issue statements are attributed to linked issue pages. No REA analysis was used.
+- **Unverified:** Runtime results, target-dependent behavior, current issue prevalence, and whether issue-reported defects remain in the studied release.
