@@ -1,6 +1,6 @@
 {
   "name": "localhost-security-scanner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A TypeScript-based security scanner for localhost applications",
   "main": "dist/index.js",
   "scripts": {
