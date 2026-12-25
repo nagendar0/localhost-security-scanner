@@ -1,6 +1,6 @@
 {
   "name": "localhost-security-scanner",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A TypeScript-based security scanner for localhost applications",
   "main": "dist/index.js",
   "bin": {
@@ -24,7 +24,6 @@
   "author": "nagen",
   "license": "MIT",
   "dependencies": {
-    "localhost-security-scanner": "^0.1.2",
     "yargs": "^17.7.2"
   },
   "devDependencies": {
