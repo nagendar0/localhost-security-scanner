@@ -1,0 +1,53 @@
+[
+  {
+    "id": "missing-x-content-type-options",
+    "title": "X-Content-Type-Options header not set",
+    "category": "Headers",
+    "severity": "low",
+    "stage": "passive",
+    "match": {
+      "header": { "X-Content-Type-Options": null },
+      "negate": true
+    },
+    "evidence": {
+      "extract": "header",
+      "field": "X-Content-Type-Options"
+    },
+    "remediation": "Add 'X-Content-Type-Options: nosniff' header to all responses.",
+    "confidence": "high"
+  },
+  {
+    "id": "missing-x-frame-options",
+    "title": "X-Frame-Options header not set",
+    "category": "Headers",
+    "severity": "low",
+    "stage": "passive",
+    "match": {
+      "header": { "X-Frame-Options": null },
+      "negate": true
+    },
+    "evidence": {
+      "extract": "header",
+      "field": "X-Frame-Options"
+    },
+    "remediation": "Add 'X-Frame-Options: SAMEORIGIN' header to all responses.",
+    "confidence": "high"
+  },
+  {
+    "id": "exposed-file",
+    "title": "Exposed sensitive file",
+    "category": "Exposed Files",
+    "severity": "high",
+    "stage": "passive",
+    "match": {
+      "bodyContains": ".env",
+      "negate": false
+    },
+    "evidence": {
+      "extract": "body",
+      "field": "body"
+    },
+    "remediation": "Remove sensitive files from web root and ensure proper server configuration.",
+    "confidence": "high"
+  }
+]
