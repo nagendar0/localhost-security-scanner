@@ -76,19 +76,26 @@ function collectForms(html: string, base: string): CrawlInventory['forms'] {
 
 async function fetchPage(url: string, origin: string, deadline: number): Promise<{ url: string; response: Response } | undefined> {
   let current = url;
+  const hops = new Set<string>([current]);
   for (let redirects = 0; redirects <= 10; redirects += 1) {
     if (Date.now() >= deadline) return undefined;
     // Guard every hop, then enforce the crawl's exact origin boundary.
-    const guardedOrigin = await validateTarget(current);
+    let guardedOrigin: string;
+    try {
+      guardedOrigin = await validateTarget(current);
+    } catch {
+      return undefined;
+    }
     if (guardedOrigin !== origin) return undefined;
     const response = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) });
     if (!REDIRECT_STATUSES.has(response.status)) return { url: current, response };
     const location = response.headers.get('location');
     if (!location) return { url: current, response };
     const next = resolveUrl(location, current);
-    if (!next) return undefined;
+    if (!next || hops.has(next) || DESTRUCTIVE_URL.test(next)) return undefined;
     // A redirect outside the original origin is refused before another request.
     if (new URL(next).origin !== origin) return undefined;
+    hops.add(next);
     current = next;
   }
   return undefined;
@@ -98,7 +105,10 @@ async function fetchPage(url: string, origin: string, deadline: number): Promise
 export async function crawl(target: string, options: CrawlOptions = {}): Promise<CrawlInventory> {
   const config = { ...DEFAULTS, ...options };
   for (const [name, value] of Object.entries(config)) {
-    if (!Number.isFinite(value) || value < 1) throw new RangeError(`${name} must be a positive finite number`);
+    const min = name === 'maxDepth' ? 0 : 1;
+    if (!Number.isFinite(value) || value < min) {
+      throw new RangeError(`${name} must be a finite number >= ${min}`);
+    }
   }
   config.maxPages = Math.floor(config.maxPages);
   config.maxDepth = Math.floor(config.maxDepth);
@@ -125,6 +135,8 @@ export async function crawl(target: string, options: CrawlOptions = {}): Promise
     for (const entry of results) {
       if (!entry?.result) continue;
       const { item, result } = entry;
+      seen.add(result.url);
+      queued.add(result.url);
       inventory.pages.add(result.url);
       inventory.links?.add(result.url);
       if (!result.response.ok) continue;
@@ -135,7 +147,7 @@ export async function crawl(target: string, options: CrawlOptions = {}): Promise
       for (const link of foundLinks) {
         inventory.links?.add(link);
         if (new URL(link).origin !== origin) {
-          inventory.endpointClues.push(link);
+          if (!inventory.endpointClues.includes(link)) inventory.endpointClues.push(link);
           continue;
         }
         if (DESTRUCTIVE_URL.test(link)) continue;
@@ -145,8 +157,11 @@ export async function crawl(target: string, options: CrawlOptions = {}): Promise
         }
       }
       const forms = collectForms(html, result.url);
-      inventory.forms.push(...forms);
       for (const form of forms) {
+        const key = `${form.method} ${form.url} ${form.fields.join(',')}`;
+        if (!inventory.forms.some((f) => `${f.method} ${f.url} ${f.fields.join(',')}` === key)) {
+          inventory.forms.push(form);
+        }
         if (!inventory.apiRoutes.some((route) => route.url === form.url && route.method === form.method)) {
           inventory.apiRoutes.push({ url: form.url, method: form.method });
         }
