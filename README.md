@@ -16,39 +16,45 @@ A TypeScript/Node.js scanner for inspecting web applications running on your own
 npm install localhost-security-scanner
 ```
 
-The package currently does not declare an npm `bin` executable, so invoke its CLI file with Node after installing it:
+The npm package includes an executable via the `bin` field, so you can run the CLI directly after installing:
 
 ```sh
-node ./node_modules/localhost-security-scanner/dist/cli.js --help
+npx localhost-security-scanner --help
+```
+
+or with a script:
+
+```sh
+npm run localhost-security-scanner -- --target http://localhost:3000
 ```
 
 ## CLI usage
 
-After installing the package, invoke the CLI with Node:
+After installing the package, run the CLI with `npx`:
 
 ```sh
-node ./node_modules/localhost-security-scanner/dist/cli.js --target http://localhost:3000
+npx localhost-security-scanner --target http://localhost:3000
 ```
 
 Options:
 
-| Option | Alias | Values | Default | Description |
-| --- | --- | --- | --- | --- |
-| `--target` | `-t` | URL | Required | Localhost URL to scan, such as `http://127.0.0.1:3000` |
-| `--output` | `-o` | `terminal`, `json`, `html` | `terminal` | Report output format |
-| `--help` | | | | Show CLI help |
+| Option | Alias | Values | Description |
+| --- | --- | --- | --- |
+| `--target` | `-t` | URL | Required; localhost URL to scan, such as `http://127.0.0.1:3000` |
+| `--output` | `-o` | `terminal`, `json`, `html` | Optional; output format. If omitted, you will be asked to choose after the scan completes |
+| `--help` | | | Show CLI help |
 
 Examples:
 
 ```sh
-# Human-readable terminal report
+# Run the CLI; it will ask for the output format after the scan completes
 npx localhost-security-scanner --target http://localhost:3000
 
-# JSON report
-node ./node_modules/localhost-security-scanner/dist/cli.js -t http://127.0.0.1:3000 -o json
+# Choose JSON immediately
+npx localhost-security-scanner -t http://localhost:3000 -o json
 
-# HTML report written to a file (PowerShell)
-node ./node_modules/localhost-security-scanner/dist/cli.js -t http://localhost:3000 -o html > report.html
+# Choose HTML immediately
+npx localhost-security-scanner -t http://localhost:3000 -o html
 ```
 
 The scanner currently runs its scan pipeline and emits findings. The implementation has fixed internal crawl limits; CLI flags for changing those limits are not currently provided.

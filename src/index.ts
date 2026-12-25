@@ -1,8 +1,11 @@
+import path from 'node:path';
 import { validateTarget } from './safety/validator.js';
 import { probe } from './probe/probe.js';
 import { crawl } from './crawl/crawler.js';
 import { runPassiveChecks } from './checks/passive/check-engine.js';
 import { runActiveChecks } from './checks/active/active-engine.js';
+
+const RULES_PATH = path.join(__dirname, '../src/checks/passive/rules/passive-checks.json');
 
 export interface ScanOptions {
   target: string;
@@ -48,11 +51,11 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
       headers: probeResult.serverMetadata?.headers ?? {},
       body: '' // Crawler would fetch bodies; placeholder
     };
-    const passiveFindings = await runPassiveChecks(context, 'src/checks/passive/rules/passive-checks.json');
+    const passiveFindings = await runPassiveChecks(context, RULES_PATH);
     findings.push(...passiveFindings);
 
     // 4. Active Checks
-    const activeFindings = await runActiveChecks(context, 'src/checks/passive/rules/passive-checks.json');
+    const activeFindings = await runActiveChecks(context, RULES_PATH);
     findings.push(...activeFindings);
   }
   
